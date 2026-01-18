@@ -4,9 +4,13 @@ import status from "http-status";
 import { sendResponse } from "../../utils/sendResponse";
 
 export const getDoctorService = catchAsync(async (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Working",
+  const services = await doctorService.getDoctorService();
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "Doctor services fetched successfully.",
+    data: services,
   });
 });
 
@@ -22,3 +26,34 @@ export const createDoctorService = catchAsync(async (req, res) => {
     data: result,
   });
 });
+
+export const updateDoctorService = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const updateData = req.body;
+
+  const result = await doctorService.updateDoctorService(
+    id as string,
+    updateData,
+  );
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "Service updated successfully.",
+    data: result,
+  });
+});
+
+export const deleteDoctorService = catchAsync(async (req, res) => {
+  const { id } = req.params;
+
+  const result = await doctorService.deleteDoctorService(id as string);
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "Service deleted successfully.",
+    data: result,
+  });
+});
+

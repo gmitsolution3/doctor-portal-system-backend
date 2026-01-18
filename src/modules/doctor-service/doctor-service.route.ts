@@ -3,9 +3,9 @@ import * as doctorServiceController from "./doctor-service.controller";
 
 const router = Router();
 
-router
-  .route("/")
-  .get(doctorServiceController.getDoctorService)
-  .post(doctorServiceController.createDoctorService);
+router.get("/", doctorServiceController.getDoctorService);
+router.post("/", doctorServiceController.createDoctorService);
+router.patch("/:id", doctorServiceController.updateDoctorService);
+router.delete("/:id", doctorServiceController.deleteDoctorService);
 
 export default router;
