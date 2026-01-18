@@ -1,0 +1,17 @@
+import { Router } from "express";
+import * as doctorProfileController from "./doctor-profile.controller";
+
+const router = Router();
+
+//? create new doctor profile
+router.post("/", doctorProfileController.createDoctorProfile);
+
+//? get doctor profiles
+router.get("/", doctorProfileController.getDoctorProfile);
+
+//? update doctor profile
+router.patch("/:id", doctorProfileController.updateDoctorProfile);
+
+//? delete doctor profile
+router.delete("/:id", doctorProfileController.deleteDoctorProfile);
+export default router;

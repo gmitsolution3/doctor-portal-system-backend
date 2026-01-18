@@ -13,12 +13,12 @@ const doctorAvailabilitySchema = new Schema<IDoctorAvailability>(
     },
     isActive: { type: Boolean, default: true },
   },
-  { strict: true, timestamps: true, versionKey: false }
+  { strict: true, timestamps: true, versionKey: false },
 );
 
 const DoctorAvailability = model(
   "DoctorAvailability",
-  doctorAvailabilitySchema
+  doctorAvailabilitySchema,
 );
 
 export default DoctorAvailability;
