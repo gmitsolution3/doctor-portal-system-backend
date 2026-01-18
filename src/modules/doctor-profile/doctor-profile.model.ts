@@ -241,6 +241,7 @@ const doctorSchema = new Schema<IDoctorProfile>(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
+    versionKey: false,
   },
 );
 

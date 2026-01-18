@@ -8,6 +8,7 @@ import {
 } from "./doctor-availability.interface";
 import { normalizeTo24Hour } from "../../utils/notmalizeTime";
 import type { TAppointmentType } from "./doctor-availability.interface";
+import { getDoctorProfile } from "../doctor-profile/doctor-profile.service";
 
 const DAY_MAP: Record<string, number> = {
   SUN: 0,
@@ -59,7 +60,15 @@ export const getSlotsForAvailability = async (
   startTime: string,
   endTime: string,
 ) => {
-  const SLOT_DURATION = 20; // minutes (configurable)
+  const doctorProfile = await getDoctorProfile();
+  
+  if (!doctorProfile.length) {
+    throw new AppError(404, "Doctor profile not found");
+  }
+
+  const doctor = doctorProfile[0];
+
+  const SLOT_DURATION = doctor.sessionDuration; // minutes (configurable)
   return generateSlots(date, type, startTime, endTime, SLOT_DURATION);
 };
 
