@@ -2,12 +2,13 @@ import { catchAsync } from "../../utils/catchAsync";
 import * as availabilityService from "./doctor-availability.service";
 import { sendResponse } from "../../utils/sendResponse";
 import status from "http-status";
+import type { TAppointmentType } from "../appointment/appointment.interface";
 
 export const getDates = catchAsync(async (req, res) => {
   const { type } = req.query;
 
   const data = await availabilityService.getAvailableDates(
-    type as "ONLINE" | "OFFLINE"
+    type as TAppointmentType
   );
 
   sendResponse(res, {
@@ -23,7 +24,7 @@ export const getByDate = catchAsync(async (req, res) => {
   const availability =
     await availabilityService.getAvailabilityByDate(
       date as string,
-      type as "ONLINE" | "OFFLINE"
+      type as TAppointmentType
     );
 
   sendResponse(res, {
@@ -37,7 +38,7 @@ export const getByDate = catchAsync(async (req, res) => {
 export const getSlots = catchAsync(async (req, res) => {
   const { date, type, startTime, endTime } = req.query as {
     date: string;
-    type: "ONLINE" | "OFFLINE";
+    type: TAppointmentType;
     startTime: string;
     endTime: string;
   };

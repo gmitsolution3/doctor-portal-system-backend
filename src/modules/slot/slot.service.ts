@@ -2,6 +2,7 @@
 import dayjs from "dayjs";
 import Appointment from "./../appointment/appointment.model";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+import type { TAppointmentType } from "../doctor-availability/doctor-availability.interface";
 
 dayjs.extend(isSameOrBefore);
 
@@ -13,10 +14,10 @@ interface Slot {
 
 export const generateSlots = async (
   date: string,
-  type: "ONLINE" | "OFFLINE",
+  type: TAppointmentType,
   startTime: string,
   endTime: string,
-  duration: number
+  duration: number,
 ): Promise<Slot[]> => {
   const slots: Slot[] = [];
   let current = dayjs(`${date} ${startTime}`);
@@ -42,7 +43,7 @@ export const generateSlots = async (
 
     // booking overlap check
     const isBooked = bookedSlots.some(
-      (b) => b.startTime === slotStart
+      (b) => b.startTime === slotStart,
     );
 
     if (isBooked) disabled = true;

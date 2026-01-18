@@ -1,11 +1,13 @@
 import { Types } from "mongoose";
 
+export type TAppointmentType = "ONLINE" | "OFFLINE";
+
 export interface IAppointment {
   _id: Types.ObjectId;
   date: string;
   startTime: string;
   endTime: string;
-  type: "ONLINE" | "OFFLINE";
+  type: TAppointmentType;
   status: "BOOKED" | "CANCELLED";
   patientName: string;
   patientEmail: string;
@@ -22,7 +24,7 @@ export interface IAppointmentPayload {
   date: string;
   startTime: string;
   endTime: string;
-  type: "ONLINE" | "OFFLINE";
+  type: TAppointmentType;
   patientName: string;
   patientPhone: string;
 }

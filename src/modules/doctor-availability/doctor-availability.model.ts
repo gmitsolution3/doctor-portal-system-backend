@@ -8,7 +8,7 @@ const doctorAvailabilitySchema = new Schema<IDoctorAvailability>(
     endTime: { type: String, required: true },
     type: {
       type: String,
-      enum: ["ONLINE", "OFFLINE", "BOTH"],
+      enum: ["ONLINE", "OFFLINE"],
       required: true,
     },
     isActive: { type: Boolean, default: true },

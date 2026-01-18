@@ -7,6 +7,7 @@ import {
   ICreateRangePayload,
 } from "./doctor-availability.interface";
 import { normalizeTo24Hour } from "../../utils/notmalizeTime";
+import type { TAppointmentType } from "./doctor-availability.interface";
 
 const DAY_MAP: Record<string, number> = {
   SUN: 0,
@@ -18,15 +19,20 @@ const DAY_MAP: Record<string, number> = {
   SAT: 6,
 };
 
-export const getAvailableDates = async (
-  type: "ONLINE" | "OFFLINE"
-) => {
+export const getAvailableDates = async (type: TAppointmentType) => {
   const dates = await DoctorAvailability.distinct("date", {
     isActive: true,
+    date: {
+      $gte: dayjs().format("YYYY-MM-DD"),
+    },
+    type,
   });
 
   const timeWindow = await DoctorAvailability.find({
     isActive: true,
+    date: {
+      $gte: dayjs().format("YYYY-MM-DD"),
+    },
     type,
   });
 
@@ -38,7 +44,7 @@ export const getAvailableDates = async (
 
 export const getAvailabilityByDate = async (
   date: string,
-  type: "ONLINE" | "OFFLINE"
+  type: TAppointmentType,
 ) => {
   return DoctorAvailability.find({
     date,
@@ -49,16 +55,16 @@ export const getAvailabilityByDate = async (
 
 export const getSlotsForAvailability = async (
   date: string,
-  type: "ONLINE" | "OFFLINE",
+  type: TAppointmentType,
   startTime: string,
-  endTime: string
+  endTime: string,
 ) => {
   const SLOT_DURATION = 20; // minutes (configurable)
   return generateSlots(date, type, startTime, endTime, SLOT_DURATION);
 };
 
 export const createAvailability = async (
-  payload: ICreateAvailabilityPayload
+  payload: ICreateAvailabilityPayload,
 ) => {
   const { date, startTime, endTime, type } = payload;
 
@@ -93,8 +99,18 @@ export const createAvailability = async (
     isActive: true,
     type: { $in: [type] },
     $or: [
-      { startTime: { $lt: normalizedEndTime, $gte: normalizedStartTime } },
-      { endTime: { $gt: normalizedStartTime, $lte: normalizedEndTime } },
+      {
+        startTime: {
+          $lt: normalizedEndTime,
+          $gte: normalizedStartTime,
+        },
+      },
+      {
+        endTime: {
+          $gt: normalizedStartTime,
+          $lte: normalizedEndTime,
+        },
+      },
       {
         $and: [
           { startTime: { $lte: normalizedStartTime } },
@@ -107,7 +123,7 @@ export const createAvailability = async (
   if (overlapping) {
     throw new AppError(
       409,
-      "Availability overlaps with existing schedule"
+      "Availability overlaps with existing schedule",
     );
   }
 
@@ -121,7 +137,7 @@ export const createAvailability = async (
 };
 
 export const createAvailabilityByRange = async (
-  payload: ICreateRangePayload
+  payload: ICreateRangePayload,
 ) => {
   const { startDate, endDate, daysOfWeek, timeWindows } = payload;
 
@@ -155,7 +171,7 @@ export const createAvailabilityByRange = async (
     if (startTime >= endTime) {
       throw new AppError(
         400,
-        `Invalid time window ${w.startTime} - ${w.endTime}`
+        `Invalid time window ${w.startTime} - ${w.endTime}`,
       );
     }
 
@@ -189,7 +205,7 @@ export const createAvailabilityByRange = async (
       docs.push({
         date,
         startTime: window.startTime, // always HH:mm
-        endTime: window.endTime,     // always HH:mm
+        endTime: window.endTime, // always HH:mm
         type: window.type,
       });
     }
@@ -208,15 +224,15 @@ export const createAvailabilityByRange = async (
 
   const existingKey = new Set(
     existing.map(
-      (e) => `${e.date}-${e.startTime}-${e.endTime}-${e.type}`
-    )
+      (e) => `${e.date}-${e.startTime}-${e.endTime}-${e.type}`,
+    ),
   );
 
   const filteredDocs = docs.filter(
     (d) =>
       !existingKey.has(
-        `${d.date}-${d.startTime}-${d.endTime}-${d.type}`
-      )
+        `${d.date}-${d.startTime}-${d.endTime}-${d.type}`,
+      ),
   );
 
   if (!filteredDocs.length) {
