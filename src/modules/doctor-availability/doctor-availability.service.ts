@@ -49,6 +49,9 @@ export const getAllAvailableDates = async (
 ) => {
   const data = await DoctorAvailability.find({
     type,
+  }).sort({
+    date: -1,
+    startTime: -1,
   });
 
   return data;
@@ -259,7 +262,6 @@ export const createAvailabilityByRange = async (
     throw new AppError(409, "All availability already exists");
   }
 
-  // 7️⃣ Insert
   return DoctorAvailability.insertMany(filteredDocs);
 };
 
