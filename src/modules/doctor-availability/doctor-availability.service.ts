@@ -43,6 +43,17 @@ export const getAvailableDates = async (type: TAppointmentType) => {
   };
 };
 
+//? for admin panel
+export const getAllAvailableDates = async (
+  type: TAppointmentType,
+) => {
+  const data = await DoctorAvailability.find({
+    type,
+  });
+
+  return data;
+};
+
 export const getAvailabilityByDate = async (
   date: string,
   type: TAppointmentType,
@@ -61,7 +72,7 @@ export const getSlotsForAvailability = async (
   endTime: string,
 ) => {
   const doctorProfile = await getDoctorProfile();
-  
+
   if (!doctorProfile.length) {
     throw new AppError(404, "Doctor profile not found");
   }
@@ -250,4 +261,22 @@ export const createAvailabilityByRange = async (
 
   // 7️⃣ Insert
   return DoctorAvailability.insertMany(filteredDocs);
+};
+
+export const toggoleAvailabilityStatus = async (id: string) => {
+  const availability = await DoctorAvailability.findById(id);
+  if (!availability) {
+    throw new AppError(404, "Availability not found");
+  }
+
+  availability.isActive = !availability.isActive;
+  return availability.save();
+};
+
+export const deleteAvailability = async (id: string) => {
+  const deletedAvailability = await DoctorAvailability.deleteOne({
+    _id: id,
+  });
+
+  return deletedAvailability;
 };

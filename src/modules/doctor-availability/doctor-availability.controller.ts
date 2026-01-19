@@ -8,7 +8,23 @@ export const getDates = catchAsync(async (req, res) => {
   const { type } = req.query;
 
   const data = await availabilityService.getAvailableDates(
-    type as TAppointmentType
+    type as TAppointmentType,
+  );
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "All dates doctor available on.",
+    data,
+  });
+});
+
+//? for admin panel
+export const getAllDates = catchAsync(async (req, res) => {
+  const { type } = req.query;
+
+  const data = await availabilityService.getAllAvailableDates(
+    type as TAppointmentType,
   );
 
   sendResponse(res, {
@@ -24,7 +40,7 @@ export const getByDate = catchAsync(async (req, res) => {
   const availability =
     await availabilityService.getAvailabilityByDate(
       date as string,
-      type as TAppointmentType
+      type as TAppointmentType,
     );
 
   sendResponse(res, {
@@ -47,7 +63,7 @@ export const getSlots = catchAsync(async (req, res) => {
     date,
     type,
     startTime,
-    endTime
+    endTime,
   );
 
   sendResponse(res, {
@@ -60,7 +76,7 @@ export const getSlots = catchAsync(async (req, res) => {
 
 export const createAvailability = catchAsync(async (req, res) => {
   const result = await availabilityService.createAvailability(
-    req.body
+    req.body,
   );
 
   sendResponse(res, {
@@ -82,5 +98,38 @@ export const createAvailabilityByRange = catchAsync(
       message: "Time created slot created by range",
       data: result,
     });
-  }
+  },
 );
+
+export const toggleAvailabilityStatus = catchAsync(
+  async (req, res) => {
+    const { id } = req.params;
+
+    const result =
+      await availabilityService.toggoleAvailabilityStatus(
+        id as string,
+      );
+
+    sendResponse(res, {
+      statusCode: status.OK,
+      status: status[status.OK],
+      message: "Availability status updated successfully",
+      data: result,
+    });
+  },
+);
+
+export const deleteAvailability = catchAsync(async (req, res) => {
+  const { id } = req.params;
+
+  const result = await availabilityService.deleteAvailability(
+    id as string,
+  );
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "Availability deleted successfully",
+    data: result,
+  });
+});
