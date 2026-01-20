@@ -8,7 +8,7 @@ export interface IAppointment {
   startTime: string;
   endTime: string;
   type: TAppointmentType;
-  status: "BOOKED" | "CANCELLED";
+  status: "BOOKED" | "COMPLETED" | "CANCELLED" | "PENDING";
   patientName: string;
   patientEmail: string;
   patientPhone: string;

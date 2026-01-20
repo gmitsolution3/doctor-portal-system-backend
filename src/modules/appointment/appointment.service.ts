@@ -4,7 +4,7 @@ import DoctorAvailability from "./../doctor-availability/doctor-availability.mod
 import { IAppointmentPayload } from "./appointment.interface";
 
 export const createAppointment = async (
-  payload: IAppointmentPayload
+  payload: IAppointmentPayload,
 ) => {
   const { date, startTime, endTime, type } = payload;
 
@@ -34,4 +34,10 @@ export const createAppointment = async (
     ...payload,
     status: "BOOKED",
   });
+};
+
+export const getAllAppointments = async (query: Record<string, any>) => {
+  const appointmentList = await Appointment.find(query);
+
+  return appointmentList;
 };

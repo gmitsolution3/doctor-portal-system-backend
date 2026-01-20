@@ -1,15 +1,45 @@
 import * as appointmentService from "./appointment.service";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import status from "http-status";
+import httpStatus from "http-status";
 
 export const createAppointment = catchAsync(async (req, res) => {
-  const appointment = await appointmentService.createAppointment(req.body);
+  const appointment = await appointmentService.createAppointment(
+    req.body,
+  );
 
   sendResponse(res, {
-    statusCode: status.CREATED,
-    status: status[status.CREATED],
+    statusCode: httpStatus.CREATED,
+    status: httpStatus[httpStatus.CREATED],
     message: "Appointment booked successfully.",
     data: appointment,
+  });
+});
+
+export const getAllAppointments = catchAsync(async (req, res) => {
+  const { status, type, isPaid } = req.query;
+
+  let query: Record<string, any> = {};
+
+  if (status) {
+    query.status = status;
+  }
+
+  if (type) {
+    query.type = type;
+  }
+
+  if (isPaid) {
+    query.isPaid = isPaid;
+  }
+
+  const appointmentList =
+    await appointmentService.getAllAppointments(query);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    status: httpStatus[httpStatus.OK],
+    message: "All appointment list.",
+    data: appointmentList,
   });
 });

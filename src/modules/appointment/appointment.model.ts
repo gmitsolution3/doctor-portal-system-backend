@@ -13,7 +13,7 @@ const appointmentSchema = new Schema<IAppointment>(
     },
     status: {
       type: String,
-      enum: ["BOOKED", "CANCELLED"],
+      enum: ["BOOKED", "COMPLETED", "CANCELLED", "PENDING"],
       default: "BOOKED",
     },
     patientName: {
@@ -44,6 +44,10 @@ const appointmentSchema = new Schema<IAppointment>(
     consultationFee: {
       type: Number,
       required: true,
+    },
+    isPaid: {
+      type: Boolean,
+      default: false,
     },
     consultationZoomLink: {
       type: String,

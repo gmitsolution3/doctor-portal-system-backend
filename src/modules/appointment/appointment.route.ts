@@ -6,4 +6,6 @@ const router = Router();
 
 router.post("/", appointmentController.createAppointment);
 
+router.get("/", appointmentController.getAllAppointments);
+
 export default router;
