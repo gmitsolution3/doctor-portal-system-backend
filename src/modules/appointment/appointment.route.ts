@@ -4,8 +4,10 @@ import * as appointmentController from "./appointment.controller";
 
 const router = Router();
 
+router.get("/", appointmentController.getAllAppointments);
+
 router.post("/", appointmentController.createAppointment);
 
-router.get("/", appointmentController.getAllAppointments);
+router.patch("/update-status/:id", appointmentController.updateAppointmentStatus)
 
 export default router;

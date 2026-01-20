@@ -3,6 +3,14 @@ import { AppError } from "../../utils/AppError";
 import DoctorAvailability from "./../doctor-availability/doctor-availability.model";
 import { IAppointmentPayload } from "./appointment.interface";
 
+export const getAllAppointments = async (
+  query: Record<string, any>,
+) => {
+  const appointmentList = await Appointment.find(query);
+
+  return appointmentList;
+};
+
 export const createAppointment = async (
   payload: IAppointmentPayload,
 ) => {
@@ -36,8 +44,20 @@ export const createAppointment = async (
   });
 };
 
-export const getAllAppointments = async (query: Record<string, any>) => {
-  const appointmentList = await Appointment.find(query);
+export const updateAppointmentStatus = async (
+  id: string,
+  status: string,
+) => {
+  const updatedAppointment = await Appointment.updateOne(
+    {
+      _id: id,
+    },
+    {
+      $set: {
+        status,
+      },
+    },
+  );
 
-  return appointmentList;
+  return updatedAppointment;
 };

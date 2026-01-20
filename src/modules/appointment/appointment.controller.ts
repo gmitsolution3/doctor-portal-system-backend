@@ -3,19 +3,6 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
 
-export const createAppointment = catchAsync(async (req, res) => {
-  const appointment = await appointmentService.createAppointment(
-    req.body,
-  );
-
-  sendResponse(res, {
-    statusCode: httpStatus.CREATED,
-    status: httpStatus[httpStatus.CREATED],
-    message: "Appointment booked successfully.",
-    data: appointment,
-  });
-});
-
 export const getAllAppointments = catchAsync(async (req, res) => {
   const { status, type, isPaid } = req.query;
 
@@ -43,3 +30,39 @@ export const getAllAppointments = catchAsync(async (req, res) => {
     data: appointmentList,
   });
 });
+
+export const createAppointment = catchAsync(async (req, res) => {
+  const appointment = await appointmentService.createAppointment(
+    req.body,
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    status: httpStatus[httpStatus.CREATED],
+    message: "Appointment booked successfully.",
+    data: appointment,
+  });
+});
+
+export const updateAppointmentStatus = catchAsync(
+  async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const updatedAppointment =
+      await appointmentService.updateAppointmentStatus(
+        id as string,
+        status,
+      );
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      status: httpStatus[httpStatus.OK],
+      message:
+        status === "CANCELLED"
+          ? "Appointment cancelled successfully"
+          : `Appointment status updated to ${status} successfully.`,
+      data: updatedAppointment,
+    });
+  },
+);
