@@ -4,6 +4,7 @@ import doctorServiceRoute from "../modules/doctor-service/doctor-service.route";
 import doctorAvailaabilityRoute from "../modules/doctor-availability/doctor-availability.route";
 import appointmentRoute from "../modules/appointment/appointment.route";
 import doctorRoute from "../modules/doctor-profile/doctor-profile.route";
+import authRoute from "../modules/user/user.route";
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use("/doctor-service", doctorServiceRoute);
 router.use("/doctor-availability", doctorAvailaabilityRoute);
 router.use("/appointment", appointmentRoute);
 router.use("/doctor-profile", doctorRoute);
+router.use("/auth", authRoute);
 
 export default router;
