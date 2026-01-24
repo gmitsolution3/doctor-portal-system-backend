@@ -33,3 +33,23 @@ export const loginUser = catchAsync(async (req, res) => {
     message: "Login successfull.",
   });
 });
+
+export const userSession = catchAsync(async (req, res) => {
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "User session fetch successful.",
+    data: req.user,
+  });
+});
+
+export const logoutUser = catchAsync(async (req, res) => {
+  res.clearCookie("accessToken");
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "Logout successfull.",
+  });
+});
