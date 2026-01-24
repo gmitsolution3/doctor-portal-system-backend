@@ -8,6 +8,14 @@ router.get("/", appointmentController.getAllAppointments);
 
 router.post("/", appointmentController.createAppointment);
 
-router.patch("/update-status/:id", appointmentController.updateAppointmentStatus)
+router.patch(
+  "/update-status/:id",
+  appointmentController.updateAppointmentStatus,
+);
+
+router.patch(
+  "/reschedule/:id",
+  appointmentController.rescheduleAppointment,
+);
 
 export default router;

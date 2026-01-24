@@ -66,3 +66,24 @@ export const updateAppointmentStatus = catchAsync(
     });
   },
 );
+
+export const rescheduleAppointment = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const { date, startTime, endTime, type } = req.body;
+
+  const rescheduledAppointment =
+    await appointmentService.rescheduleAppointment(
+      id as string,
+      date,
+      startTime,
+      endTime,
+      type
+    );
+
+  sendResponse(res, {
+      statusCode: httpStatus.OK,
+      status: httpStatus[httpStatus.OK],
+      message: "Appointment has been rescheduled.",
+      data: rescheduledAppointment,
+    });
+});

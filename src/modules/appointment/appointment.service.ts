@@ -61,3 +61,48 @@ export const updateAppointmentStatus = async (
 
   return updatedAppointment;
 };
+
+export const rescheduleAppointment = async (
+  id: string,
+  date: string,
+  startTime: string,
+  endTime: string,
+  type: string
+) => {
+  const availabilityExists = await DoctorAvailability.findOne({
+    date,
+    isActive: true,
+    type: { $in: [type] },
+    startTime: { $lte: startTime },
+    endTime: { $gte: endTime },
+  });
+
+  if (!availabilityExists) {
+    throw new AppError(400, "Slot is not available");
+  }
+
+  const alreadyBooked = await Appointment.findOne({
+    date,
+    startTime,
+    status: "BOOKED",
+  });
+
+  if (alreadyBooked) {
+    throw new AppError(409, "Slot already booked!");
+  }
+
+  const rescheduledAppointment = await Appointment.updateOne(
+    {
+      _id: id,
+    },
+    {
+      $set: {
+        date,
+        startTime,
+        endTime,
+      },
+    },
+  );
+
+  return rescheduledAppointment;
+};
