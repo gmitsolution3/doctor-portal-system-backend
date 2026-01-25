@@ -9,12 +9,7 @@ const router = Router();
 router.post("/", doctorProfileController.createDoctorProfile);
 
 //? get doctor profiles
-router.get(
-  "/",
-  verifyAuth,
-  authorize("ADMIN"),
-  doctorProfileController.getDoctorProfile,
-);
+router.get("/", doctorProfileController.getDoctorProfile);
 
 //? update doctor profile
 router.patch("/:id", doctorProfileController.updateDoctorProfile);

@@ -19,11 +19,11 @@ export const registerUser = catchAsync(async (req, res) => {
 export const loginUser = catchAsync(async (req, res) => {
   const payload = req.body;
 
-  const token = await userService.loginUser(payload);
+  const user = await userService.loginUser(payload);
 
-  res.cookie("accessToken", token, {
+  res.cookie("accessToken", user.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production" || false, // true in production
+    secure: process.env.NODE_ENV === "production", // true in production
     sameSite: "lax",
   });
 
@@ -31,11 +31,11 @@ export const loginUser = catchAsync(async (req, res) => {
     statusCode: status.OK,
     status: status[status.OK],
     message: "Login successfull.",
+    data: user,
   });
 });
 
 export const userSession = catchAsync(async (req, res) => {
-
   sendResponse(res, {
     statusCode: status.OK,
     status: status[status.OK],

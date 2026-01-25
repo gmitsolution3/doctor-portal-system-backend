@@ -6,7 +6,7 @@ import { IUser } from "../modules/user/user.interface";
 
 export const verifyAuth = (
   req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction,
 ) => {
   const token = req.cookies.accessToken;

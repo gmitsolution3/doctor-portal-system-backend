@@ -8,6 +8,11 @@ import status from "http-status";
 export const registerUser = async (payload: IRegisterPayload) => {
   const { name, email, password } = payload;
 
+  const user = await User.findOne({ email });
+  if (user) {
+    throw new AppError(status.CONFLICT, "User already exist!");
+  }
+
   const saltRound = process.env.SALT_ROUND as string;
   console.log(saltRound);
 
@@ -27,6 +32,7 @@ export const loginUser = async (payload: ILoginPayload) => {
   const { email, password } = payload;
 
   const user = await User.findOne({ email });
+
   if (!user) {
     throw new AppError(status.NOT_FOUND, "Invalid email Provided!");
   }
@@ -50,5 +56,7 @@ export const loginUser = async (payload: ILoginPayload) => {
     { expiresIn: "7d" },
   );
 
-  return token;
+  const userToSend = await User.findOne({ email }, { password: 0 });
+
+  return { user: userToSend, token };
 };
