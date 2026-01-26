@@ -8,6 +8,19 @@ export const getDoctorService = async () => {
   return services;
 };
 
+export const getDoctorServiceDetail = async (id: string) => {
+  const serviceDetail = await DoctorService.findOne({ _id: id });
+
+  if (!serviceDetail) {
+    throw new AppError(
+      status.NOT_FOUND,
+      "No service found for this id",
+    );
+  }
+
+  return serviceDetail;
+};
+
 export const createDoctorService = async (
   payload: IDoctorService,
 ) => {

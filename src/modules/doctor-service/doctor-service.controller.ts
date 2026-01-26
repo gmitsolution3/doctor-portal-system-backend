@@ -14,6 +14,21 @@ export const getDoctorService = catchAsync(async (_req, res) => {
   });
 });
 
+export const getDoctorServiceDetail = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  
+  const serviceDetail = await doctorService.getDoctorServiceDetail(
+    id as string,
+  );
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: `Doctor services detail for id - ${id} fetched successfully.`,
+    data: serviceDetail,
+  });
+});
+
 export const createDoctorService = catchAsync(async (req, res) => {
   const serviceData = req.body;
 
@@ -47,7 +62,9 @@ export const updateDoctorService = catchAsync(async (req, res) => {
 export const deleteDoctorService = catchAsync(async (req, res) => {
   const { id } = req.params;
 
-  const result = await doctorService.deleteDoctorService(id as string);
+  const result = await doctorService.deleteDoctorService(
+    id as string,
+  );
 
   sendResponse(res, {
     statusCode: status.OK,
@@ -56,4 +73,3 @@ export const deleteDoctorService = catchAsync(async (req, res) => {
     data: result,
   });
 });
-
