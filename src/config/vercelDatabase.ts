@@ -1,12 +1,7 @@
 import mongoose from "mongoose";
+import config from ".";
 
-const MONGO_URI = process.env.MONGO_URI as string;
-
-if (!MONGO_URI) {
-  throw new Error("❌ MONGO_URI is not defined");
-}
-
-// Global cache (VERY IMPORTANT for serverless)
+// ---------- global cache (serverless safe) ----------
 type MongooseCache = {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
@@ -26,17 +21,25 @@ if (!global.mongoose) {
   global.mongoose = cached;
 }
 
+// ---------- unified connect ----------
 async function connectDB() {
+  // reuse connection if exists (Vercel warm start)
   if (cached.conn) {
     return cached.conn;
   }
 
+  // create connection once
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(MONGO_URI, {
-        bufferCommands: false,
+      .connect(config.mongoURI, config.databaseConfig)
+      .then((m) => {
+        console.log("Database connected");
+        return m;
       })
-      .then((m) => m);
+      .catch((err) => {
+        console.error("Database connection error", err);
+        throw err;
+      });
   }
 
   cached.conn = await cached.promise;
