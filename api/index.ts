@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import app from "../src/app";
-import connectDB from "../src/config/database";
+import connectDB from "../src/config/vercelDatabase";
 
 let isConnected = false;
 
