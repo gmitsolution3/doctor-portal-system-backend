@@ -26,10 +26,6 @@ export const loginUser = catchAsync(async (req, res) => {
     secure: process.env.NODE_ENV === "production", // true in production
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    domain:
-      process.env.NODE_ENV === "production"
-        ? "https://doctor-portal-rust.vercel.app"
-        : undefined,
     path: "/",
   });
 
