@@ -19,7 +19,7 @@ export const registerUser = catchAsync(async (req, res) => {
 export const loginUser = catchAsync(async (req, res) => {
   const payload = req.body;
 
-  const user = await userService.loginUser(payload);
+  const user = await userService.loginUser(payload); 
 
   res.cookie("accessToken", user.token, {
     httpOnly: true,
