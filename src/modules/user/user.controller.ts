@@ -55,7 +55,13 @@ export const userSession = catchAsync(async (req, res) => {
 });
 
 export const logoutUser = catchAsync(async (req, res) => {
-  res.clearCookie("accessToken");
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 24 * 60 * 60 * 1000,
+    path: "/",
+  });
 
   sendResponse(res, {
     statusCode: status.OK,
