@@ -10,7 +10,7 @@ const app = express();
 // global middleware configuration
 app.use(
   cors({
-    origin: ["http://localhost:3000", "https://doctor-portal-rust.vercel.app"],
+    origin: ["http://localhost:3000", "https://doctor-portal-rust.vercel.app"],  
     credentials: true,
   }),
 );
