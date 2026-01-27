@@ -11,13 +11,24 @@ app.use(express.json());
 
 app.set("trust proxy", 1);
 
+const allowedOrigins = [
+  "https://doctor-portal-rust.vercel.app",
+  "http://localhost:3000",
+];
+
 // global middleware configuration
 app.use(
   cors({
-    origin: [
-      "https://doctor-portal-rust.vercel.app",
-      "http://localhost:3000",
-    ],
+    origin: (origin, callback) => {
+      // allow server-to-server / Postman
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
