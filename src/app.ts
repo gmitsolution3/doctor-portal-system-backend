@@ -13,8 +13,8 @@ app.use(express.json());
 app.use(
   cors({
     origin: [
-      "http://localhost:3000",
       "https://doctor-portal-rust.vercel.app",
+      "http://localhost:3000",
     ],
     credentials: true,
   }),
