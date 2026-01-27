@@ -19,23 +19,15 @@ export const registerUser = catchAsync(async (req, res) => {
 export const loginUser = catchAsync(async (req, res) => {
   const payload = req.body;
 
-  const user = await userService.loginUser(payload); 
+  const user = await userService.loginUser(payload);
 
   res.cookie("accessToken", user.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production", 
+    secure: process.env.NODE_ENV === "production",
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000, 
+    maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   });
-
-  /* res.cookie("accessToken", user.token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    maxAge: 24 * 60 * 60 * 1000,
-    path: "/",
-  }); */
 
   sendResponse(res, {
     statusCode: status.OK,
@@ -57,9 +49,9 @@ export const userSession = catchAsync(async (req, res) => {
 export const logoutUser = catchAsync(async (req, res) => {
   res.clearCookie("accessToken", {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    maxAge: 24 * 60 * 60 * 1000,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   });
 
