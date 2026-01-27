@@ -32,10 +32,9 @@ export const loginUser = catchAsync(async (req, res) => {
   res.cookie("accessToken", user.token, {
     httpOnly: true,
     secure: false,
-    sameSite: "none",
+    sameSite: "lax",
     maxAge: 24 * 60 * 60 * 1000,
     path: "/",
-    domain: '.vercel.app',
   });
 
   sendResponse(res, {
