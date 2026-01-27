@@ -23,8 +23,9 @@ export const loginUser = catchAsync(async (req, res) => {
 
   res.cookie("accessToken", user.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production", // true in production
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: true,
+    sameSite: "none", // cross-site
+    path: "/",
   });
 
   sendResponse(res, {
