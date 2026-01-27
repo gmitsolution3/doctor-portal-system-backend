@@ -24,7 +24,7 @@ export const loginUser = catchAsync(async (req, res) => {
   res.cookie("accessToken", user.token, {
     httpOnly: true,
     secure: true,
-    sameSite: "lax", // cross-site
+    sameSite: "none", // cross-site
     path: "/",
   });
 
