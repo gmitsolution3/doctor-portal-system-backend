@@ -12,7 +12,7 @@ app.use(express.json());
 app.set("trust proxy", 1);
 
 const allowedOrigins = [
-  "https://doctor-portal-rust.vercel.app",
+  "https://gm-doctor-portal.vercel.app",
   "http://localhost:3000",
 ];
 

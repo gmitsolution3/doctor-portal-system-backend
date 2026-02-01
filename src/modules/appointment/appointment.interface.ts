@@ -18,6 +18,7 @@ export interface IAppointment {
   consultationFee?: number;
   consultationZoomLink?: string;
   isPaid?: boolean;
+  paymentId: Types.ObjectId;
 }
 
 export interface IAppointmentPayload {

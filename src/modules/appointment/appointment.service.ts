@@ -6,7 +6,12 @@ import { IAppointmentPayload } from "./appointment.interface";
 export const getAllAppointments = async (
   query: Record<string, any>,
 ) => {
-  const appointmentList = await Appointment.find(query);
+  const appointmentList = await Appointment.find(query)
+    .sort({
+      date: -1,
+      createdAt: -1,
+    })
+    .populate("paymentId");
 
   return appointmentList;
 };
@@ -40,7 +45,6 @@ export const createAppointment = async (
 
   return await Appointment.create({
     ...payload,
-    status: "BOOKED",
   });
 };
 
@@ -67,7 +71,7 @@ export const rescheduleAppointment = async (
   date: string,
   startTime: string,
   endTime: string,
-  type: string
+  type: string,
 ) => {
   const availabilityExists = await DoctorAvailability.findOne({
     date,

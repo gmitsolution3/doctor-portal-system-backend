@@ -1,4 +1,4 @@
-import { Schema, model } from "mongoose";
+import { Schema, model, Types } from "mongoose";
 import { IAppointment } from "./appointment.interface";
 
 const appointmentSchema = new Schema<IAppointment>(
@@ -14,7 +14,7 @@ const appointmentSchema = new Schema<IAppointment>(
     status: {
       type: String,
       enum: ["BOOKED", "COMPLETED", "CANCELLED", "PENDING"],
-      default: "BOOKED",
+      default: "PENDING",
     },
     patientName: {
       type: String,
@@ -53,6 +53,10 @@ const appointmentSchema = new Schema<IAppointment>(
       type: String,
       required: false,
     },
+    paymentId: {
+      type: Types.ObjectId,
+      ref: "Payment"
+    }
   },
   { strict: true, timestamps: true, versionKey: false },
 );

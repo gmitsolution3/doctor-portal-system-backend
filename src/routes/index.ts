@@ -6,6 +6,7 @@ import appointmentRoute from "../modules/appointment/appointment.route";
 import doctorRoute from "../modules/doctor-profile/doctor-profile.route";
 import authRoute from "../modules/user/user.route";
 import dashboardRoute from "../modules/dashboard/dashboard.route";
+import paymentRoute from "../modules/payment/payment.route";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/appointment", appointmentRoute);
 router.use("/doctor-profile", doctorRoute);
 router.use("/auth", authRoute);
 router.use("/dashboard", dashboardRoute);
+router.use("/payment", paymentRoute);
 
 export default router;
