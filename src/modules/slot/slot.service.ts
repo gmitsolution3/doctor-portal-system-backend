@@ -1,10 +1,17 @@
 // slot.service.ts
 import dayjs from "dayjs";
 import Appointment from "./../appointment/appointment.model";
-import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import type { TAppointmentType } from "../doctor-availability/doctor-availability.interface";
 
+import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 dayjs.extend(isSameOrBefore);
+
+const TZ = "Asia/Dhaka";
 
 interface Slot {
   start: string;
@@ -22,7 +29,7 @@ export const generateSlots = async (
   const slots: Slot[] = [];
   let current = dayjs(`${date} ${startTime}`);
   const end = dayjs(`${date} ${endTime}`);
-  const now = dayjs();
+  const now = dayjs().tz(TZ);
 
   const bookedSlots = await Appointment.find({
     date,
@@ -37,7 +44,13 @@ export const generateSlots = async (
     let disabled = false;
 
     // past time check
-    if (dayjs(`${date} ${slotStart}`).isBefore(now)) {
+    const slotTime = dayjs.tz(
+      `${date} ${slotStart}`,
+      "YYYY-MM-DD HH:mm",
+      TZ,
+    );
+
+    if (slotTime.isBefore(now)) {
       disabled = true;
     }
 
@@ -45,8 +58,8 @@ export const generateSlots = async (
       date,
       slotStart,
       now,
-      condition: dayjs(`${date} ${slotStart}`).isBefore(now)
-    })
+      condition: dayjs(`${date} ${slotStart}`).isBefore(now),
+    });
 
     // booking overlap check
     const isBooked = bookedSlots.some(
