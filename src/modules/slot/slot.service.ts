@@ -41,6 +41,12 @@ export const generateSlots = async (
       disabled = true;
     }
 
+    console.log({
+      date,
+      slotStart,
+      condition: dayjs(`${date} ${slotStart}`).isBefore(now)
+    })
+
     // booking overlap check
     const isBooked = bookedSlots.some(
       (b) => b.startTime === slotStart,
