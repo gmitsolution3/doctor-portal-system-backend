@@ -70,8 +70,6 @@ export const executeBkashPayment = async (paymentID: string) => {
     },
   );
 
-  console.log(res);
-
   if (res.data.statusCode !== "0000") {
     throw new AppError(500, "Payment execution failed");
   }
@@ -103,4 +101,12 @@ export const executeBkashPayment = async (paymentID: string) => {
   );
 
   return res.data;
+};
+
+export const getPaymentDetail = async (paymentID: string) => {
+  const result = await Payment.findOne({
+    paymentID,
+  }).populate("appointmentId");
+
+  return result;
 };

@@ -29,3 +29,16 @@ export const executePayment = catchAsync(async (req, res) => {
     data: result,
   });
 });
+
+export const getPaymentDetail = catchAsync(async (req, res) => {
+  const { paymentID } = req.params;
+
+  const result = await paymentService.getPaymentDetail(paymentID as string);
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    status: status[status.OK],
+    message: "Payment detail fetched successfully.",
+    data: result,
+  });
+});
