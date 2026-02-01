@@ -44,6 +44,7 @@ export const generateSlots = async (
     console.log({
       date,
       slotStart,
+      now,
       condition: dayjs(`${date} ${slotStart}`).isBefore(now)
     })
 
