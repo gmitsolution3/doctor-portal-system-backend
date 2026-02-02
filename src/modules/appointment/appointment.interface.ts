@@ -16,7 +16,10 @@ export interface IAppointment {
   patientDateOfBirth: Date;
   patientProblem: string;
   consultationFee?: number;
-  consultationZoomLink?: string;
+  meeting?: {
+    meetLink: string;
+    eventId: string;
+  };
   isPaid?: boolean;
   paymentId: Types.ObjectId;
 }

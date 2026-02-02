@@ -5,6 +5,8 @@ import Payment from "./payment.model";
 import Appointment from "../appointment/appointment.model";
 import { Types } from "mongoose";
 
+import * as googleService from "../google/google.service";
+
 export const createBkashPayment = async (
   amount: number,
   invoice: string,
@@ -74,7 +76,17 @@ export const executeBkashPayment = async (paymentID: string) => {
     throw new AppError(500, "Payment execution failed");
   }
 
-  const paymentResponse = await Payment.updateOne(
+  const appointment = await Appointment.findById(
+    new Types.ObjectId(
+      res?.data?.merchantInvoiceNumber.split("-")[1],
+    ),
+  );
+
+  if (!appointment) {
+    throw new AppError(400, "Appointment not available.");
+  }
+
+  await Payment.updateOne(
     {
       paymentID: res?.data?.paymentID,
     },
@@ -86,19 +98,22 @@ export const executeBkashPayment = async (paymentID: string) => {
     },
   );
 
-  await Appointment.updateOne(
-    {
-      _id: new Types.ObjectId(
-        res?.data?.merchantInvoiceNumber.split("-")[1],
-      ),
-    },
-    {
-      $set: {
-        status: "BOOKED",
-        isPaid: true,
-      },
-    },
+  const startTime = `${appointment.date}T${appointment.startTime}:00`;
+  const endTime = `${appointment.date}T${appointment.startTime}:00`;
+
+  const meeting = await googleService.createGoogleMeet(
+    startTime,
+    endTime,
   );
+
+  appointment.status = "BOOKED";
+  appointment.isPaid = true;
+  appointment.meeting = {
+    meetLink: meeting?.meetLink ?? "",
+    eventId: meeting?.eventId ?? "",
+  };
+
+  appointment.save();
 
   return res.data;
 };

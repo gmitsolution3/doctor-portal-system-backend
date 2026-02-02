@@ -16,6 +16,12 @@ export const getAllAppointments = async (
   return appointmentList;
 };
 
+export const x = async (id: string) => {
+  const appointment = await Appointment.find({ _id: id });
+
+  return appointment;
+};
+
 export const createAppointment = async (
   payload: IAppointmentPayload,
 ) => {

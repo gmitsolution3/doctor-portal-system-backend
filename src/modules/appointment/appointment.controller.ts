@@ -31,6 +31,20 @@ export const getAllAppointments = catchAsync(async (req, res) => {
   });
 });
 
+export const getAppointmentById = catchAsync(async (req, res) => {
+  const { id } = req.params;
+
+  const appointment = await appointmentService.getAppointmentById(
+    id as string,
+  );
+
+  sendResponse(res, {
+    statusCode: 200,
+    status: "OK",
+    data: appointment,
+  });
+});
+
 export const createAppointment = catchAsync(async (req, res) => {
   const appointment = await appointmentService.createAppointment(
     req.body,
@@ -77,13 +91,13 @@ export const rescheduleAppointment = catchAsync(async (req, res) => {
       date,
       startTime,
       endTime,
-      type
+      type,
     );
 
   sendResponse(res, {
-      statusCode: httpStatus.OK,
-      status: httpStatus[httpStatus.OK],
-      message: "Appointment has been rescheduled.",
-      data: rescheduledAppointment,
-    });
+    statusCode: httpStatus.OK,
+    status: httpStatus[httpStatus.OK],
+    message: "Appointment has been rescheduled.",
+    data: rescheduledAppointment,
+  });
 });

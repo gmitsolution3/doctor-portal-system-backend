@@ -49,14 +49,14 @@ const appointmentSchema = new Schema<IAppointment>(
       type: Boolean,
       default: false,
     },
-    consultationZoomLink: {
-      type: String,
-      required: false,
+    meeting: {
+      meetLink: String,
+      eventId: String,
     },
     paymentId: {
       type: Types.ObjectId,
-      ref: "Payment"
-    }
+      ref: "Payment",
+    },
   },
   { strict: true, timestamps: true, versionKey: false },
 );
