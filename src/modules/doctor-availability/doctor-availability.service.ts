@@ -50,7 +50,7 @@ export const getAllAvailableDates = async (
   const data = await DoctorAvailability.find({
     type,
   }).sort({
-    date: 1,
+    date: -1,
     startTime: 1,
   });
 

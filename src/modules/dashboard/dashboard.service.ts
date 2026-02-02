@@ -125,7 +125,6 @@ export const getTodaysTimeSchedule = async () => {
   const today = new Date().toISOString().split("T")[0];
 
   const timeSchedules = await DoctorAvailability.find({
-    isActive: true,
     date: today,
   });
 
