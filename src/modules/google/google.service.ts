@@ -1,7 +1,7 @@
 import { google } from "googleapis";
 import Settings from "../settings/settings.model";
 import { getGoogleOAuthClient } from "./google.client";
-import { v4 as uuid } from "uuid";
+import { randomUUID } from 'node:crypto';
 
 export const connectGoogleAccount = async () => {
   const client = new google.auth.OAuth2(
@@ -66,7 +66,7 @@ export const createGoogleMeet = async (
       },
       conferenceData: {
         createRequest: {
-          requestId: uuid(),
+          requestId: randomUUID(),
         },
       },
     },
