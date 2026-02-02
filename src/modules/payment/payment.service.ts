@@ -72,6 +72,8 @@ export const executeBkashPayment = async (paymentID: string) => {
     },
   );
 
+  console.log("res:", { res });
+
   if (res.data.statusCode !== "0000") {
     throw new AppError(500, "Payment execution failed");
   }
@@ -81,6 +83,10 @@ export const executeBkashPayment = async (paymentID: string) => {
       res?.data?.merchantInvoiceNumber.split("-")[1],
     ),
   );
+
+  console.log("appointment", {
+    appointment,
+  });
 
   if (!appointment) {
     throw new AppError(400, "Appointment not available.");
