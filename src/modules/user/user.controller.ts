@@ -1,27 +1,24 @@
+import { Request, Response } from "express";
+import httpStatus from "http-status";
 import { catchAsync } from "../../utils/catchAsync";
-import * as userService from "./user.service";
 import { sendResponse } from "../../utils/sendResponse";
-import status from "http-status";
+import { userService } from "./user.service";
 
-export const registerUser = catchAsync(async (req, res) => {
-  const payload = req.body;
-
-  const user = await userService.registerUser(payload);
+const registerUser = catchAsync(async (req: Request, res: Response) => {
+  const user = await userService.registerUser(req.body);
 
   sendResponse(res, {
-    statusCode: status.CREATED,
-    status: status[status.CREATED],
-    message: "Registration successfull. Login to continue.",
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Registration successful. Login to continue.",
     data: user,
   });
 });
 
-export const loginUser = catchAsync(async (req, res) => {
-  const payload = req.body;
+const loginUser = catchAsync(async (req: Request, res: Response) => {
+  const result = await userService.loginUser(req.body);
 
-  const user = await userService.loginUser(payload);
-
-  res.cookie("accessToken", user.token, {
+  res.cookie("accessToken", result.token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
@@ -30,23 +27,23 @@ export const loginUser = catchAsync(async (req, res) => {
   });
 
   sendResponse(res, {
-    statusCode: status.OK,
-    status: status[status.OK],
-    message: "Login successfull.",
-    data: user,
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Login successful.",
+    data: result,
   });
 });
 
-export const userSession = catchAsync(async (req, res) => {
+const userSession = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
-    statusCode: status.OK,
-    status: status[status.OK],
+    statusCode: httpStatus.OK,
+    success: true,
     message: "User session fetch successful.",
     data: req.user,
   });
 });
 
-export const logoutUser = catchAsync(async (req, res) => {
+const logoutUser = catchAsync(async (_req: Request, res: Response) => {
   res.clearCookie("accessToken", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -56,8 +53,15 @@ export const logoutUser = catchAsync(async (req, res) => {
   });
 
   sendResponse(res, {
-    statusCode: status.OK,
-    status: status[status.OK],
-    message: "Logout successfull.",
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Logout successful.",
   });
 });
+
+export const userController = {
+  registerUser,
+  loginUser,
+  userSession,
+  logoutUser,
+};

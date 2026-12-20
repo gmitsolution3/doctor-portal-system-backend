@@ -1,30 +1,29 @@
-import Appointment from "./appointment.model";
+import httpStatus from "http-status";
 import { AppError } from "../../utils/AppError";
-import DoctorAvailability from "./../doctor-availability/doctor-availability.model";
-import { IAppointmentPayload } from "./appointment.interface";
+import DoctorAvailability from "../doctorAvailability/doctorAvailability.model";
+import Appointment from "./appointment.model";
+import {
+  TAppointmentType,
+  TCreateAppointmentPayload,
+} from "./appointment.types";
 
-export const getAllAppointments = async (
-  query: Record<string, any>,
-) => {
-  const appointmentList = await Appointment.find(query)
-    .sort({
-      date: -1,
-      createdAt: -1,
-    })
+const getAllAppointments = async (query: Record<string, any>) => {
+  return Appointment.find(query)
+    .sort({ date: -1, createdAt: -1 })
     .populate("paymentId");
-
-  return appointmentList;
 };
 
-export const x = async (id: string) => {
-  const appointment = await Appointment.find({ _id: id });
+const getAppointmentById = async (id: string) => {
+  const appointment = await Appointment.findById(id).populate("paymentId");
+
+  if (!appointment) {
+    throw new AppError(httpStatus.NOT_FOUND, "Appointment not found");
+  }
 
   return appointment;
 };
 
-export const createAppointment = async (
-  payload: IAppointmentPayload,
-) => {
+const createAppointment = async (payload: TCreateAppointmentPayload) => {
   const { date, startTime, endTime, type } = payload;
 
   const availabilityExists = await DoctorAvailability.findOne({
@@ -36,7 +35,7 @@ export const createAppointment = async (
   });
 
   if (!availabilityExists) {
-    throw new AppError(400, "Slot is not available");
+    throw new AppError(httpStatus.BAD_REQUEST, "Slot is not available");
   }
 
   const alreadyBooked = await Appointment.findOne({
@@ -46,38 +45,22 @@ export const createAppointment = async (
   });
 
   if (alreadyBooked) {
-    throw new AppError(409, "Slot already booked!");
+    throw new AppError(httpStatus.CONFLICT, "Slot already booked!");
   }
 
-  return await Appointment.create({
-    ...payload,
-  });
+  return Appointment.create({ ...payload });
 };
 
-export const updateAppointmentStatus = async (
-  id: string,
-  status: string,
-) => {
-  const updatedAppointment = await Appointment.updateOne(
-    {
-      _id: id,
-    },
-    {
-      $set: {
-        status,
-      },
-    },
-  );
-
-  return updatedAppointment;
+const updateAppointmentStatus = async (id: string, status: string) => {
+  return Appointment.updateOne({ _id: id }, { $set: { status } });
 };
 
-export const rescheduleAppointment = async (
+const rescheduleAppointment = async (
   id: string,
   date: string,
   startTime: string,
   endTime: string,
-  type: string,
+  type: TAppointmentType,
 ) => {
   const availabilityExists = await DoctorAvailability.findOne({
     date,
@@ -88,7 +71,7 @@ export const rescheduleAppointment = async (
   });
 
   if (!availabilityExists) {
-    throw new AppError(400, "Slot is not available");
+    throw new AppError(httpStatus.BAD_REQUEST, "Slot is not available");
   }
 
   const alreadyBooked = await Appointment.findOne({
@@ -98,21 +81,19 @@ export const rescheduleAppointment = async (
   });
 
   if (alreadyBooked) {
-    throw new AppError(409, "Slot already booked!");
+    throw new AppError(httpStatus.CONFLICT, "Slot already booked!");
   }
 
-  const rescheduledAppointment = await Appointment.updateOne(
-    {
-      _id: id,
-    },
-    {
-      $set: {
-        date,
-        startTime,
-        endTime,
-      },
-    },
+  return Appointment.updateOne(
+    { _id: id },
+    { $set: { date, startTime, endTime } },
   );
+};
 
-  return rescheduledAppointment;
+export const appointmentService = {
+  getAllAppointments,
+  getAppointmentById,
+  createAppointment,
+  updateAppointmentStatus,
+  rescheduleAppointment,
 };

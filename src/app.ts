@@ -1,29 +1,30 @@
-import express from "express";
-import cors from "cors";
-import cookieParser from "cookie-parser";
+/// <reference path="./types/express.d.ts" />
 
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import express from "express";
 import errorHandler from "./middlewares/error.middleware";
 import router from "./routes";
 
 const app = express();
-app.use(cookieParser());
-app.use(express.json());
 
 app.set("trust proxy", 1);
 
 const allowedOrigins = [
   "https://gm-doctor-portal.vercel.app",
   "http://localhost:3000",
+  "http://localhost:5173",
 ];
 
-// global middleware configuration
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow server-to-server / Postman
       if (!origin) return callback(null, true);
 
-      if (allowedOrigins.includes(origin)) {
+      if (
+        allowedOrigins.includes(origin) ||
+        origin.endsWith(".netlify.app")
+      ) {
         return callback(null, true);
       }
 
@@ -33,10 +34,11 @@ app.use(
   }),
 );
 
-// handle routes
+app.use(cookieParser());
+app.use(express.json());
+
 app.use("/api/v1", router);
 
-// handle global error
 app.use(errorHandler);
 
 export default app;

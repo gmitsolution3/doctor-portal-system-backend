@@ -1,24 +1,64 @@
 import { Router } from "express";
-import defaultController from "../modules/default/default.controller";
-import doctorServiceRoute from "../modules/doctor-service/doctor-service.route";
-import doctorAvailaabilityRoute from "../modules/doctor-availability/doctor-availability.route";
-import appointmentRoute from "../modules/appointment/appointment.route";
-import doctorRoute from "../modules/doctor-profile/doctor-profile.route";
-import authRoute from "../modules/user/user.route";
-import dashboardRoute from "../modules/dashboard/dashboard.route";
-import paymentRoute from "../modules/payment/payment.route";
-import googleRoute from "../modules/google/google.route";
+import appointmentRoutes from "../modules/appointment/appointment.route";
+import dashboardRoutes from "../modules/dashboard/dashboard.route";
+import doctorAvailabilityRoutes from "../modules/doctorAvailability/doctorAvailability.route";
+import doctorProfileRoutes from "../modules/doctorProfile/doctorProfile.route";
+import doctorServiceRoutes from "../modules/doctorService/doctorService.route";
+import googleRoutes from "../modules/google/google.route";
+import healthRoutes from "../modules/health/health.route";
+import paymentRoutes from "../modules/payment/payment.route";
+import userRoutes from "../modules/user/user.route";
 
 const router = Router();
 
-router.get("/", defaultController);
-router.use("/doctor-service", doctorServiceRoute);
-router.use("/doctor-availability", doctorAvailaabilityRoute);
-router.use("/appointment", appointmentRoute);
-router.use("/doctor-profile", doctorRoute);
-router.use("/auth", authRoute);
-router.use("/dashboard", dashboardRoute);
-router.use("/payment", paymentRoute);
-router.use("/google", googleRoute);
+const moduleRoutes: {
+  path: string;
+  route: Router;
+}[] = [
+  {
+    path: "/",
+    route: healthRoutes,
+  },
+  {
+    path: "/health",
+    route: healthRoutes,
+  },
+  {
+    path: "/auth",
+    route: userRoutes,
+  },
+  {
+    path: "/doctor-profile",
+    route: doctorProfileRoutes,
+  },
+  {
+    path: "/doctor-service",
+    route: doctorServiceRoutes,
+  },
+  {
+    path: "/doctor-availability",
+    route: doctorAvailabilityRoutes,
+  },
+  {
+    path: "/appointment",
+    route: appointmentRoutes,
+  },
+  {
+    path: "/payment",
+    route: paymentRoutes,
+  },
+  {
+    path: "/google",
+    route: googleRoutes,
+  },
+  {
+    path: "/dashboard",
+    route: dashboardRoutes,
+  },
+];
+
+moduleRoutes.forEach((route) => {
+  router.use(route.path, route.route);
+});
 
 export default router;

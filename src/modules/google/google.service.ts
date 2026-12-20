@@ -1,25 +1,24 @@
+import { randomUUID } from "node:crypto";
 import { google } from "googleapis";
 import Settings from "../settings/settings.model";
 import { getGoogleOAuthClient } from "./google.client";
-import { randomUUID } from 'node:crypto';
+import { TGoogleMeetResult } from "./google.types";
 
-export const connectGoogleAccount = async () => {
+const connectGoogleAccount = async () => {
   const client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
     process.env.GOOGLE_REDIRECT_URI,
   );
 
-  const url = client.generateAuthUrl({
+  return client.generateAuthUrl({
     access_type: "offline",
     scope: ["https://www.googleapis.com/auth/calendar"],
     prompt: "consent",
   });
-
-  return url;
 };
 
-export const googleCallback = async (code: string) => {
+const googleCallback = async (code: string) => {
   const client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
@@ -28,7 +27,7 @@ export const googleCallback = async (code: string) => {
 
   const { tokens } = await client.getToken(code);
 
-  const res = await Settings.findByIdAndUpdate(
+  return Settings.findByIdAndUpdate(
     "SYSTEM",
     {
       google: {
@@ -38,16 +37,14 @@ export const googleCallback = async (code: string) => {
         connected: true,
       },
     },
-    { upsert: true },
+    { upsert: true, new: true },
   );
-
-  return res;
 };
 
-export const createGoogleMeet = async (
+const createGoogleMeet = async (
   startTime: string,
   endTime: string,
-) => {
+): Promise<TGoogleMeetResult> => {
   const auth = await getGoogleOAuthClient();
   const calendar = google.calendar({ version: "v3", auth });
 
@@ -78,8 +75,13 @@ export const createGoogleMeet = async (
   };
 };
 
-export const checkGoogleAccountStatus = async () => {
-  const settings = await Settings.findById("SYSTEM");
+const checkGoogleAccountStatus = async () => {
+  return Settings.findById("SYSTEM");
+};
 
-  return settings;
+export const googleService = {
+  connectGoogleAccount,
+  googleCallback,
+  createGoogleMeet,
+  checkGoogleAccountStatus,
 };

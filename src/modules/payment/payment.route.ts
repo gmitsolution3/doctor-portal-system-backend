@@ -1,12 +1,28 @@
 import { Router } from "express";
-import * as paymentController from "./payment.controller";
+import { validateRequest } from "../../middlewares/validateRequest";
+import { paymentController } from "./payment.controller";
+import {
+  createPaymentValidationSchema,
+  executePaymentValidationSchema,
+  paymentIdParamValidationSchema,
+} from "./payment.validation";
 
 const router = Router();
 
-router.post("/create-payment", paymentController.createPayment);
-
-router.post("/execute-payment", paymentController.executePayment);
-
-router.get("/get-detail/:paymentID", paymentController.getPaymentDetail);
+router.post(
+  "/create-payment",
+  validateRequest(createPaymentValidationSchema),
+  paymentController.createPayment,
+);
+router.post(
+  "/execute-payment",
+  validateRequest(executePaymentValidationSchema),
+  paymentController.executePayment,
+);
+router.get(
+  "/get-detail/:paymentID",
+  validateRequest(paymentIdParamValidationSchema),
+  paymentController.getPaymentDetail,
+);
 
 export default router;

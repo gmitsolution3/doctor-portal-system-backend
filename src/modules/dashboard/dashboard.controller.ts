@@ -1,37 +1,48 @@
-import { catchAsync } from "./../../utils/catchAsync";
-import * as dashboardService from "./dashboard.service";
+import { Request, Response } from "express";
+import httpStatus from "http-status";
+import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import status from "http-status";
+import { dashboardService } from "./dashboard.service";
 
-export const getStatistic = catchAsync(async (_req, res) => {
+const getStatistic = catchAsync(async (_req: Request, res: Response) => {
   const statistics = await dashboardService.getStatistic();
 
   sendResponse(res, {
-    statusCode: status.OK,
-    status: status[status.OK],
+    statusCode: httpStatus.OK,
+    success: true,
     message: "All dashboard statistics",
     data: statistics,
   });
 });
 
-export const getTodaysAppointment = catchAsync(async (_req, res) => {
-  const appointments = await dashboardService.getTodaysAppointment();
+const getTodaysAppointment = catchAsync(
+  async (_req: Request, res: Response) => {
+    const appointments = await dashboardService.getTodaysAppointment();
 
-  sendResponse(res, {
-    statusCode: status.OK,
-    status: status[status.OK],
-    message: "Todays all appointments",
-    data: appointments,
-  });
-});
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Todays all appointments",
+      data: appointments,
+    });
+  },
+);
 
-export const getTodaysTimeSchedule = catchAsync(async (_req, res) => {
-  const timeSchedules = await dashboardService.getTodaysTimeSchedule();
-  
-  sendResponse(res, {
-    statusCode: status.OK,
-    status: status[status.OK],
-    message: "Todays all time schedules",
-    data: timeSchedules,
-  });
-})
+const getTodaysTimeSchedule = catchAsync(
+  async (_req: Request, res: Response) => {
+    const timeSchedules = await dashboardService.getTodaysTimeSchedule();
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Todays all time schedules",
+      data: timeSchedules,
+    });
+  },
+);
+
+export const dashboardController = {
+  getStatistic,
+  getTodaysAppointment,
+  getTodaysTimeSchedule,
+};

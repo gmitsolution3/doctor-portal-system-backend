@@ -1,5 +1,5 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
-import { ISettings } from "./settings.interface";
+import mongoose, { Model, Schema } from "mongoose";
+import { TSettings } from "./settings.types";
 
 const GoogleSettingsSchema = new Schema(
   {
@@ -20,15 +20,15 @@ const GoogleSettingsSchema = new Schema(
       default: false,
     },
   },
-  { _id: false }, // prevents creating a separate _id for google object
+  { _id: false },
 );
 
-const SettingsSchema = new Schema(
+const SettingsSchema = new Schema<TSettings>(
   {
     _id: {
       type: String,
       default: "SYSTEM",
-      immutable: true
+      immutable: true,
     },
     google: {
       type: GoogleSettingsSchema,
@@ -37,11 +37,12 @@ const SettingsSchema = new Schema(
   },
   {
     timestamps: true,
+    versionKey: false,
   },
 );
 
-const Settings: Model<ISettings> =
+const Settings: Model<TSettings> =
   mongoose.models.Settings ||
-  mongoose.model<ISettings>("Settings", SettingsSchema);
+  mongoose.model<TSettings>("Settings", SettingsSchema);
 
 export default Settings;

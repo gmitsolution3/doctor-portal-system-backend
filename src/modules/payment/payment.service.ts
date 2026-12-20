@@ -1,18 +1,14 @@
 import axios from "axios";
-import { getBkashToken } from "../../utils/bkash";
-import { AppError } from "./../../utils/AppError";
-import Payment from "./payment.model";
-import Appointment from "../appointment/appointment.model";
+import httpStatus from "http-status";
 import { Types } from "mongoose";
+import { AppError } from "../../utils/AppError";
+import { getBkashToken } from "../../utils/bkash";
+import Appointment from "../appointment/appointment.model";
+import { googleService } from "../google/google.service";
+import Payment from "./payment.model";
 
-import * as googleService from "../google/google.service";
-
-export const createBkashPayment = async (
-  amount: number,
-  invoice: string,
-) => {
+const createBkashPayment = async (amount: number, invoice: string) => {
   const token = await getBkashToken();
-
   const appointmentId = invoice.split("-")[1];
 
   const res = await axios.post(
@@ -41,24 +37,18 @@ export const createBkashPayment = async (
   });
 
   await Appointment.updateOne(
-    {
-      _id: new Types.ObjectId(appointmentId),
-    },
-    {
-      $set: {
-        paymentId: paymentResponse?._id,
-      },
-    },
+    { _id: new Types.ObjectId(appointmentId) },
+    { $set: { paymentId: paymentResponse?._id } },
   );
 
   return res.data;
 };
 
-export const executeBkashPayment = async (paymentID: string) => {
+const executeBkashPayment = async (paymentID: string) => {
   const token = await getBkashToken();
 
   if (!token) {
-    throw new AppError(401, "Missing bKash token");
+    throw new AppError(httpStatus.UNAUTHORIZED, "Missing bKash token");
   }
 
   const res = await axios.post(
@@ -72,30 +62,23 @@ export const executeBkashPayment = async (paymentID: string) => {
     },
   );
 
-  console.log("res:", { res });
-
   if (res.data.statusCode !== "0000") {
-    throw new AppError(500, "Payment execution failed");
+    throw new AppError(
+      httpStatus.INTERNAL_SERVER_ERROR,
+      "Payment execution failed",
+    );
   }
 
   const appointment = await Appointment.findById(
-    new Types.ObjectId(
-      res?.data?.merchantInvoiceNumber.split("-")[1],
-    ),
+    new Types.ObjectId(res?.data?.merchantInvoiceNumber.split("-")[1]),
   );
 
-  console.log("appointment", {
-    appointment,
-  });
-
   if (!appointment) {
-    throw new AppError(400, "Appointment not available.");
+    throw new AppError(httpStatus.BAD_REQUEST, "Appointment not available.");
   }
 
   await Payment.updateOne(
-    {
-      paymentID: res?.data?.paymentID,
-    },
+    { paymentID: res?.data?.paymentID },
     {
       $set: {
         trxID: res?.data?.trxID,
@@ -105,12 +88,9 @@ export const executeBkashPayment = async (paymentID: string) => {
   );
 
   const startTime = `${appointment.date}T${appointment.startTime}:00`;
-  const endTime = `${appointment.date}T${appointment.startTime}:00`;
+  const endTime = `${appointment.date}T${appointment.endTime}:00`;
 
-  const meeting = await googleService.createGoogleMeet(
-    startTime,
-    endTime,
-  );
+  const meeting = await googleService.createGoogleMeet(startTime, endTime);
 
   appointment.status = "BOOKED";
   appointment.isPaid = true;
@@ -119,15 +99,17 @@ export const executeBkashPayment = async (paymentID: string) => {
     eventId: meeting?.eventId ?? "",
   };
 
-  appointment.save();
+  await appointment.save();
 
   return res.data;
 };
 
-export const getPaymentDetail = async (paymentID: string) => {
-  const result = await Payment.findOne({
-    paymentID,
-  }).populate("appointmentId");
+const getPaymentDetail = async (paymentID: string) => {
+  return Payment.findOne({ paymentID }).populate("appointmentId");
+};
 
-  return result;
+export const paymentService = {
+  createBkashPayment,
+  executeBkashPayment,
+  getPaymentDetail,
 };

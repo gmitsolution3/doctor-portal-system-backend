@@ -1,107 +1,45 @@
 import Appointment from "../appointment/appointment.model";
-import DoctorAvailability from "./../doctor-availability/doctor-availability.model";
+import DoctorAvailability from "../doctorAvailability/doctorAvailability.model";
+import { TDashboardStatistic } from "./dashboard.types";
 
-export const getStatistic = async () => {
+const getStatistic = async (): Promise<TDashboardStatistic> => {
   const today = new Date().toISOString().split("T")[0];
   const date = new Date();
 
-  const startOfMonth = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    1,
-  );
-
-  const startOfNextMonth = new Date(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    1,
-  );
+  const startOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+  const startOfNextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1);
 
   const startOfMonthStr = startOfMonth.toISOString().split("T")[0];
-  const startOfNextMonthStr = startOfNextMonth
-    .toISOString()
-    .split("T")[0];
+  const startOfNextMonthStr = startOfNextMonth.toISOString().split("T")[0];
 
-  const totalPatients = await Appointment.aggregate([
-    {
-      $match: {
-        status: "BOOKED",
-        isPaid: true,
-      },
-    },
-    {
-      $count: "count",
-    },
-    {
-      $project: {
-        count: 1,
-      },
-    },
-  ]);
-
-  const todayAppointments = await Appointment.aggregate([
-    {
-      $match: {
-        date: today,
-      },
-    },
-    {
-      $count: "count",
-    },
-    {
-      $project: {
-        count: 1,
-      },
-    },
-  ]);
-
-  const monthlyRevenue = await Appointment.aggregate([
-    {
-      $match: {
-        isPaid: true,
-        date: {
-          $gte: startOfMonthStr,
-          $lte: startOfNextMonthStr,
+  const [totalPatients, todayAppointments, monthlyRevenue, totalRevenue] =
+    await Promise.all([
+      Appointment.aggregate([
+        { $match: { status: "BOOKED", isPaid: true } },
+        { $count: "count" },
+        { $project: { count: 1 } },
+      ]),
+      Appointment.aggregate([
+        { $match: { date: today } },
+        { $count: "count" },
+        { $project: { count: 1 } },
+      ]),
+      Appointment.aggregate([
+        {
+          $match: {
+            isPaid: true,
+            date: { $gte: startOfMonthStr, $lte: startOfNextMonthStr },
+          },
         },
-      },
-    },
-    {
-      $group: {
-        _id: null,
-        amount: {
-          $sum: "$consultationFee",
-        },
-      },
-    },
-    {
-      $project: {
-        _id: 0,
-        amount: 1,
-      },
-    },
-  ]);
-
-  const totalRevenue = await Appointment.aggregate([
-    {
-      $match: {
-        isPaid: true,
-      },
-    },
-    {
-      $group: {
-        _id: null,
-        amount: {
-          $sum: "$consultationFee",
-        },
-      },
-    },
-    {
-      $project: {
-        _id: 0,
-        amount: 1,
-      },
-    },
-  ]);
+        { $group: { _id: null, amount: { $sum: "$consultationFee" } } },
+        { $project: { _id: 0, amount: 1 } },
+      ]),
+      Appointment.aggregate([
+        { $match: { isPaid: true } },
+        { $group: { _id: null, amount: { $sum: "$consultationFee" } } },
+        { $project: { _id: 0, amount: 1 } },
+      ]),
+    ]);
 
   return {
     totalPatients: totalPatients[0],
@@ -111,22 +49,18 @@ export const getStatistic = async () => {
   };
 };
 
-export const getTodaysAppointment = async () => {
+const getTodaysAppointment = async () => {
   const today = new Date().toISOString().split("T")[0];
-
-  const appointments = await Appointment.find({
-    date: today,
-  });
-
-  return appointments;
+  return Appointment.find({ date: today });
 };
 
-export const getTodaysTimeSchedule = async () => {
+const getTodaysTimeSchedule = async () => {
   const today = new Date().toISOString().split("T")[0];
+  return DoctorAvailability.find({ date: today });
+};
 
-  const timeSchedules = await DoctorAvailability.find({
-    date: today,
-  });
-
-  return timeSchedules;
+export const dashboardService = {
+  getStatistic,
+  getTodaysAppointment,
+  getTodaysTimeSchedule,
 };

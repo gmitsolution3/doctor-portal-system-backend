@@ -1,47 +1,46 @@
 import bcrypt from "bcrypt";
+import httpStatus from "http-status";
 import jwt from "jsonwebtoken";
-import User from "./user.model";
-import { IRegisterPayload, ILoginPayload } from "./user.interface";
+import config from "../../config";
 import { AppError } from "../../utils/AppError";
-import status from "http-status";
+import User from "./user.model";
+import { TLoginPayload, TRegisterPayload } from "./user.types";
 
-export const registerUser = async (payload: IRegisterPayload) => {
+const registerUser = async (payload: TRegisterPayload) => {
   const { name, email, password } = payload;
 
-  const user = await User.findOne({ email });
-  if (user) {
-    throw new AppError(status.CONFLICT, "User already exist!");
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new AppError(httpStatus.CONFLICT, "User already exists!");
   }
 
-  const saltRound = process.env.SALT_ROUND as string;
-  console.log(saltRound);
+  const hashedPassword = await bcrypt.hash(password, config.saltRounds);
 
-  const hashedPassword = await bcrypt.hash(
-    password,
-    parseInt(saltRound),
-  );
-
-  return await User.create({
+  const created = await User.create({
     name,
     email,
     password: hashedPassword,
   });
+
+  const userObj = created.toObject();
+  const { password: _password, ...userWithoutPassword } = userObj;
+  return userWithoutPassword;
 };
 
-export const loginUser = async (payload: ILoginPayload) => {
+const loginUser = async (payload: TLoginPayload) => {
   const { email, password } = payload;
 
   const user = await User.findOne({ email });
 
   if (!user) {
-    throw new AppError(status.NOT_FOUND, "Invalid email Provided!");
+    throw new AppError(httpStatus.NOT_FOUND, "Invalid email provided!");
   }
 
   const isMatch = await bcrypt.compare(password, user.password);
   if (!isMatch) {
     throw new AppError(
-      status.UNAUTHORIZED,
-      "Invalid password Provided!",
+      httpStatus.UNAUTHORIZED,
+      "Invalid password provided!",
     );
   }
 
@@ -49,14 +48,19 @@ export const loginUser = async (payload: ILoginPayload) => {
     {
       name: user.name,
       email: user.email,
-      userId: user._id,
+      userId: user._id.toString(),
       role: user.role,
     },
-    process.env.JWT_SECRET as string,
+    config.jwtSecret,
     { expiresIn: "7d" },
   );
 
   const userToSend = await User.findOne({ email }, { password: 0 });
 
   return { user: userToSend, token };
+};
+
+export const userService = {
+  registerUser,
+  loginUser,
 };

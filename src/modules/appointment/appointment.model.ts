@@ -1,7 +1,7 @@
-import { Schema, model, Types } from "mongoose";
-import { IAppointment } from "./appointment.interface";
+import { Schema, Types, model } from "mongoose";
+import { TAppointment } from "./appointment.types";
 
-const appointmentSchema = new Schema<IAppointment>(
+const appointmentSchema = new Schema<TAppointment>(
   {
     date: { type: String, required: true },
     startTime: { type: String, required: true },
@@ -16,39 +16,18 @@ const appointmentSchema = new Schema<IAppointment>(
       enum: ["BOOKED", "COMPLETED", "CANCELLED", "PENDING"],
       default: "PENDING",
     },
-    patientName: {
-      type: String,
-      required: true,
-    },
-    patientEmail: {
-      type: String,
-      required: true,
-    },
-    patientPhone: {
-      type: String,
-      required: true,
-    },
+    patientName: { type: String, required: true },
+    patientEmail: { type: String, required: true },
+    patientPhone: { type: String, required: true },
     patientGender: {
       type: String,
       enum: ["male", "female", "other"],
       required: true,
     },
-    patientDateOfBirth: {
-      type: Date,
-      required: true,
-    },
-    patientProblem: {
-      type: String,
-      required: true,
-    },
-    consultationFee: {
-      type: Number,
-      required: true,
-    },
-    isPaid: {
-      type: Boolean,
-      default: false,
-    },
+    patientDateOfBirth: { type: Date, required: true },
+    patientProblem: { type: String, required: true },
+    consultationFee: { type: Number, required: true },
+    isPaid: { type: Boolean, default: false },
     meeting: {
       meetLink: String,
       eventId: String,
@@ -61,5 +40,6 @@ const appointmentSchema = new Schema<IAppointment>(
   { strict: true, timestamps: true, versionKey: false },
 );
 
-const Appointment = model("Appointment", appointmentSchema);
+const Appointment = model<TAppointment>("Appointment", appointmentSchema);
+
 export default Appointment;

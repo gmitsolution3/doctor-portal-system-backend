@@ -1,11 +1,10 @@
-// slot.service.ts
 import dayjs from "dayjs";
-import Appointment from "./../appointment/appointment.model";
-import type { TAppointmentType } from "../doctor-availability/doctor-availability.interface";
-
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
-import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+import Appointment from "../appointment/appointment.model";
+import { TAppointmentType } from "../doctorAvailability/doctorAvailability.types";
+import { TSlot } from "./slot.types";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -13,20 +12,14 @@ dayjs.extend(isSameOrBefore);
 
 const TZ = "Asia/Dhaka";
 
-interface Slot {
-  start: string;
-  end: string;
-  disabled: boolean;
-}
-
-export const generateSlots = async (
+const generateSlots = async (
   date: string,
   type: TAppointmentType,
   startTime: string,
   endTime: string,
   duration: number,
-): Promise<Slot[]> => {
-  const slots: Slot[] = [];
+): Promise<TSlot[]> => {
+  const slots: TSlot[] = [];
   let current = dayjs(`${date} ${startTime}`);
   const end = dayjs(`${date} ${endTime}`);
   const now = dayjs().tz(TZ);
@@ -43,23 +36,17 @@ export const generateSlots = async (
 
     let disabled = false;
 
-    // past time check
-    const slotTime = dayjs.tz(
-      `${date} ${slotStart}`,
-      "YYYY-MM-DD HH:mm",
-      TZ,
-    );
+    const slotTime = dayjs.tz(`${date} ${slotStart}`, "YYYY-MM-DD HH:mm", TZ);
 
     if (slotTime.isBefore(now)) {
       disabled = true;
     }
 
-    // booking overlap check
-    const isBooked = bookedSlots.some(
-      (b) => b.startTime === slotStart,
-    );
+    const isBooked = bookedSlots.some((b) => b.startTime === slotStart);
 
-    if (isBooked) disabled = true;
+    if (isBooked) {
+      disabled = true;
+    }
 
     slots.push({
       start: slotStart,
@@ -71,4 +58,8 @@ export const generateSlots = async (
   }
 
   return slots;
+};
+
+export const slotService = {
+  generateSlots,
 };

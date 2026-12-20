@@ -1,3 +1,5 @@
+/// <reference path="./types/express.d.ts" />
+
 import app from "./app";
 import config from "./config";
 import connectDB from "./config/database";
@@ -6,13 +8,11 @@ async function startServer() {
   try {
     await connectDB();
 
-    // listen to port
-    const server = app.listen(config.port, () => {
+    const server = app.listen(Number(config.port), "0.0.0.0", () => {
       console.log(`app is listening to port ${config.port}`);
     });
 
-    //? handle unexpected error
-    process.on("unhandlededRejection", (error) => {
+    process.on("unhandledRejection", (error) => {
       console.log(error);
       server.close(() => {
         process.exit(1);

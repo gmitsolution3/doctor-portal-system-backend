@@ -1,32 +1,35 @@
-import * as googleService from "./google.service";
+import { Request, Response } from "express";
+import httpStatus from "http-status";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import { AppError } from "./../../utils/AppError";
+import { googleService } from "./google.service";
 
-export const connectGoogleAccount = catchAsync(async (_req, res) => {
+const connectGoogleAccount = catchAsync(async (_req: Request, res: Response) => {
   const url = await googleService.connectGoogleAccount();
-
   res.redirect(url);
 });
 
-export const googleCallback = catchAsync(async (req, res) => {
+const googleCallback = catchAsync(async (req: Request, res: Response) => {
   const code = req.query.code as string;
-
-  const result = await googleService.googleCallback(code);
-
-  console.log(result);
-
+  await googleService.googleCallback(code);
   res.send("Google connected successfully. You can close this tab.");
 });
 
-export const checkGoogleAccountStatus = catchAsync(
-  async (_req, res) => {
+const checkGoogleAccountStatus = catchAsync(
+  async (_req: Request, res: Response) => {
     const settings = await googleService.checkGoogleAccountStatus();
 
     sendResponse(res, {
-      statusCode: 200,
-      status: "ok",
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Google account status fetched successfully.",
       data: settings,
     });
   },
 );
+
+export const googleController = {
+  connectGoogleAccount,
+  googleCallback,
+  checkGoogleAccountStatus,
+};

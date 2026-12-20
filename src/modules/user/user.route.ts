@@ -1,13 +1,25 @@
 import { Router } from "express";
-import * as userController from "./user.controller";
-import { verifyAuth } from "../../middlewares/verifyAuth";
+import { authenticate } from "../../middlewares/auth.middleware";
+import { validateRequest } from "../../middlewares/validateRequest";
+import { userController } from "./user.controller";
+import {
+  loginUserValidationSchema,
+  registerUserValidationSchema,
+} from "./user.validation";
 
 const router = Router();
 
-router.post("/register", userController.registerUser);
-router.post("/login", userController.loginUser);
+router.post(
+  "/register",
+  validateRequest(registerUserValidationSchema),
+  userController.registerUser,
+);
+router.post(
+  "/login",
+  validateRequest(loginUserValidationSchema),
+  userController.loginUser,
+);
 router.post("/logout", userController.logoutUser);
-
-router.get("/me", verifyAuth, userController.userSession);
+router.get("/me", authenticate, userController.userSession);
 
 export default router;

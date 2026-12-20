@@ -1,11 +1,24 @@
-import { IUser } from "./user.interface";
 import { Schema, model } from "mongoose";
+import { TUser } from "./user.types";
 
-const userSchema = new Schema<IUser>(
+const userSchema = new Schema<TUser>(
   {
-    name: String,
-    email: { type: String, unique: true },
-    password: String, // hashed
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
+    password: {
+      type: String,
+      required: true,
+    },
     role: {
       type: String,
       enum: ["USER", "ADMIN"],
@@ -19,6 +32,6 @@ const userSchema = new Schema<IUser>(
   },
 );
 
-const User = model("User", userSchema);
+const User = model<TUser>("User", userSchema);
 
 export default User;

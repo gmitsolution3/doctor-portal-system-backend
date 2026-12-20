@@ -1,27 +1,15 @@
 import { Response } from "express";
+import { TResponse } from "../types/common";
 
-type TResponse<T> = {
-  statusCode: number;
-  status: string;
-  message?: string;
-  data?: T;
-};
-
-/**
- * Send response back to client.
- *
- * @param {Response} res The response object from express
- * @param {TResponse} payload The payload to send to client.
- */
 export const sendResponse = <T>(
   res: Response,
-  payload: TResponse<T>
+  payload: TResponse<T>,
 ) => {
   res.status(payload.statusCode).json({
-    success: true,
+    success: payload.success,
     statusCode: payload.statusCode,
-    status: payload.status,
     message: payload.message,
+    meta: payload.meta,
     data: payload.data,
   });
 };
